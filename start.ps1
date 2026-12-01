@@ -127,6 +127,16 @@ if (-not (Test-Path $marker)) {
 }
 
 # ---------- Сервер ----------
+# Свободный порт для сайта (8000, если занят - следующий)
+while ((Test-Port $webPort) -and $webPort -lt 8020) { $webPort++ }
+
+$serverPhp = Join-Path $root 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'
+if (-not (Test-Path $serverPhp)) {
+    Write-Host 'Не найден vendor\laravel\framework... Папка vendor неполная, распакуйте архив заново.' -ForegroundColor Red
+    if ($mysqlProc) { & $php (Join-Path $root 'tools\stop-db.php') $port }
+    exit 1
+}
+
 Write-Host ''
 Write-Host "Админка:  http://127.0.0.1:$webPort/admin" -ForegroundColor Green
 Write-Host 'Логин:    admin@kinotower.local'
@@ -136,12 +146,20 @@ Write-Host ''
 
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', "ping -n 5 127.0.0.1 >nul & start http://127.0.0.1:$webPort/admin" -WindowStyle Hidden
 
+$exitCode = 0
+Push-Location (Join-Path $root 'public')
 try {
-    & $php artisan serve --host=127.0.0.1 --port=$webPort
+    # Встроенный сервер PHP (то же, что делает artisan serve, но напрямую)
+    & $php -S "127.0.0.1:$webPort" $serverPhp
+    $exitCode = $LASTEXITCODE
 } finally {
+    Pop-Location
     if ($mysqlProc -and -not $mysqlProc.HasExited) {
         Write-Host 'Останавливаю MySQL...'
         & $php (Join-Path $root 'tools\stop-db.php') $port
         if (-not $mysqlProc.WaitForExit(15000)) { Stop-Process -Id $mysqlProc.Id -Force -ErrorAction SilentlyContinue }
     }
+}
+if ($exitCode -ne 0) {
+    Write-Host "Веб-сервер завершился с кодом $exitCode. Пришлите этот экран разработчику." -ForegroundColor Red
 }
