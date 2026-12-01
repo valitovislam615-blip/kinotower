@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Kinotower | Жанры')
+@section('title', 'Kinotower | Страны')
 
 @section('content')
     @if (session('success'))
@@ -22,9 +22,9 @@
 
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title"><i class="fas fa-list mr-1"></i> Список жанров</h3>
-            <a href="{{ route('admin.categories.create') }}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Добавить жанр
+            <h3 class="card-title"><i class="fas fa-globe mr-1"></i> Страны</h3>
+            <a href="{{ route('admin.countries.create') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Добавить страну
             </a>
         </div>
 
@@ -34,25 +34,23 @@
                 <tr>
                     <th style="width: 70px;">ID</th>
                     <th>Название</th>
-                    <th>Родительский жанр</th>
                     <th style="width: 120px;">Фильмов</th>
                     <th style="width: 140px;">Действия</th>
                 </tr>
                 </thead>
                 <tbody>
-                @forelse ($categories as $category)
+                @forelse ($countries as $country)
                     <tr>
-                        <td>{{ $category->id }}</td>
-                        <td><strong>{{ $category->name }}</strong></td>
-                        <td>{{ $category->parent->name ?? '—' }}</td>
-                        <td>{{ $category->films_count }}</td>
+                        <td>{{ $country->id }}</td>
+                        <td><strong>{{ $country->name }}</strong></td>
+                        <td>{{ $country->films_count ?? $country->films()->count() }}</td>
                         <td>
-                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-warning btn-sm" title="Изменить">
+                            <a href="{{ route('admin.countries.edit', $country) }}" class="btn btn-warning btn-sm" title="Изменить">
                                 <i class="fas fa-edit"></i>
                             </a>
 
-                            <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Удалить жанр «{{ $category->name }}»?')">
+                            <form action="{{ route('admin.countries.destroy', $country) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Удалить страну «{{ $country->name }}»?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm" title="Удалить">
@@ -63,16 +61,16 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">Жанров пока нет</td>
+                        <td colspan="4" class="text-center text-muted py-4">Стран пока нет</td>
                     </tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
 
-        @if ($categories->hasPages())
+        @if ($countries->hasPages())
             <div class="card-footer clearfix">
-                {{ $categories->links() }}
+                {{ $countries->links() }}
             </div>
         @endif
     </div>
