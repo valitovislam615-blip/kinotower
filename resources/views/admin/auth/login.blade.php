@@ -18,7 +18,7 @@
         <div class="card-body login-card-body">
             <p class="login-box-msg">Войдите, чтобы начать работу</p>
 
-            <form action="{{ route('admin.login.submit') }}" method="POST" novalidate>
+            <form action="{{ route('admin.login.post') }}" method="POST" novalidate>
                 @csrf
 
                 <div class="input-group mb-3">
